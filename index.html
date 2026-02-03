@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Will you be my Valentine?</title>
+
+  <!-- Confetti library -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+
+  <style>
+    :root {
+      --bg1: #ffd6e7;
+      --bg2: #ffeef6;
+      --card: #ffffffcc;
+      --yes: #ff3b7a;
+      --yesHover: #ff1f68;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100svh;
+      display: grid;
+      place-items: center;
+      background: radial-gradient(circle at top, var(--bg2), var(--bg1));
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, "Helvetica Neue", Arial, sans-serif;
+      overflow: hidden;
+      padding: 16px;
+    }
+
+    /* FULL-SCREEN CONFETTI CANVAS */
+    #confettiCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 9999;
+    }
+
+    .card {
+      width: min(720px, 92vw);
+      padding: 26px 22px;
+      background: var(--card);
+      backdrop-filter: blur(10px);
+      border-radius: 22px;
+      text-align: center;
+      box-shadow: 0 18px 60px rgba(0,0,0,.15);
+    }
+
+    .art {
+      width: min(260px, 80vw);
+      margin: 0 auto 10px;
+      display: block;
+      filter: drop-shadow(0 10px 14px rgba(0,0,0,.12));
+    }
+
+    h1 {
+      font-size: clamp(26px, 4vw, 44px);
+      margin: 12px 0 18px;
+    }
+
+    .button-zone {
+      position: relative;
+      width: min(520px, 92%);
+      height: 160px;
+      margin: 0 auto;
+      touch-action: none; /* smoother pointer events on mobile */
+    }
+
+    button {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      padding: 16px 24px;
+      font-size: 18px;
+      font-weight: 800;
+      border-radius: 999px;
+      border: none;
+      cursor: pointer;
+      box-shadow: 0 10px 24px rgba(0,0,0,.14);
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      transition: transform .12s ease, background .12s ease, opacity .2s ease;
+    }
+
+    #yesBtn {
+      left: 18%;
+      background: var(--yes);
+      color: #fff;
+    }
+    #yesBtn:hover { background: var(--yesHover); }
+
+    /* Gentle pulse when "buffed" */
+    .pulse {
+      animation: pulse 0.8s ease-in-out 2;
+    }
+    @keyframes pulse {
+      0%   { transform: translateY(-50%) scale(1); }
+      50%  { transform: translateY(-50%) scale(1.08); }
+      100% { transform: translateY(-50%) scale(1); }
+    }
+
+    #noBtn {
+      left: 62%;
+      background: #e5e7eb;
+      color: #111827;
+    }
+
+    /* Cheeky wiggle when escaping */
+    .wiggle {
+      animation: wiggle .3s ease;
+    }
+    @keyframes wiggle {
+      0% { transform: translateY(-50%) rotate(0deg); }
+      25% { transform: translateY(-50%) rotate(3deg); }
+      50% { transform: translateY(-50%) rotate(-3deg); }
+      75% { transform: translateY(-50%) rotate(2deg); }
+      100% { transform: translateY(-50%) rotate(0deg); }
+    }
+
+    .hint {
+      margin-top: 10px;
+      font-size: 13px;
+      opacity: .7;
+      min-height: 1.2em;
+    }
+
+    .result {
+      display: none;
+      margin-top: 18px;
+      animation: pop .35s ease;
+    }
+
+    .result h2 {
+      font-size: clamp(30px, 4.5vw, 46px);
+      margin: 10px 0;
+    }
+
+    .fireworks {
+      width: min(380px, 90vw);
+      margin: 0 auto;
+      display: block;
+    }
+
+    @keyframes pop {
+      from { transform: scale(.96); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    /* Motion accessibility: reduce intensity automatically */
+    @media (prefers-reduced-motion: reduce) {
+      .pulse, .wiggle { animation: none !important; }
+      button { transition: background .12s ease; }
+    }
+  </style>
+</head>
+
+<body>
+  <canvas id="confettiCanvas"></canvas>
+
+  <main class="card">
+    <!-- ANIMAL WITH HEART -->
+    <svg class="art" viewBox="0 0 320 240" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <defs>
+        <linearGradient id="fur" x1="0" x2="1">
+          <stop offset="0" stop-color="#f7c7a1"/>
+          <stop offset="1" stop-color="#f2a97b"/>
+        </linearGradient>
+        <linearGradient id="heart" x1="0" x2="1">
+          <stop offset="0" stop-color="#ff4d7d"/>
+          <stop offset="1" stop-color="#ff1f68"/>
+        </linearGradient>
+      </defs>
+
+      <path d="M250 50 C250 33 270 25 282 38
+               C294 25 314 33 314 50
+               C314 78 282 92 282 106
+               C282 92 250 78 250 50Z"
+            fill="url(#heart)"/>
+      <path d="M90 120 C90 70 140 40 190 60
+               C240 40 290 70 290 120
+               C290 180 240 210 190 210
+               C140 210 90 180 90 120Z"
+            fill="url(#fur)"/>
+      <path d="M110 92 L95 55 L140 78 Z" fill="#f2a97b"/>
+      <path d="M270 92 L285 55 L240 78 Z" fill="#f2a97b"/>
+      <circle cx="160" cy="130" r="8"/>
+      <circle cx="220" cy="130" r="8"/>
+      <path d="M190 144 C186 144 182 148 182 152
+               C182 160 190 164 190 170
+               C190 164 198 160 198 152
+               C198 148 194 144 190 144Z"
+            fill="#ff7aa2"/>
+    </svg>
+
+    <h1>Billu😻 will you be my valentine?</h1>
+
+    <section class="button-zone" id="zone">
+      <button id="yesBtn" aria-label="Yes">Yes</button>
+      <button id="noBtn" aria-label="No">No</button>
+    </section>
+
+    <!-- HINT -->
+    <div class="hint" id="hint">“No” seems a bit shy 😈</div>
+
+    <section class="result" id="result">
+      <h2>YAY! 🎉</h2>
+      <img
+        class="fireworks"
+        src="https://media.giphy.com/media/26ufdipQqU2lhNA4g/giphy.gif"
+        alt="Fireworks"
+      />
+    </section>
+  </main>
+
+  <script>
+    const zone   = document.getElementById("zone");
+    const yesBtn = document.getElementById("yesBtn");
+    const noBtn  = document.getElementById("noBtn");
+    const result = document.getElementById("result");
+    const hint   = document.getElementById("hint");
+
+    /* ---------- CONFETTI ---------- */
+    const confettiCanvas = document.getElementById("confettiCanvas");
+
+    function resizeConfettiCanvas() {
+      const dpr = Math.max(1, window.devicePixelRatio || 1);
+      confettiCanvas.width = Math.floor(window.innerWidth * dpr);
+      confettiCanvas.height = Math.floor(window.innerHeight * dpr);
+      confettiCanvas.style.width = "100vw";
+      confettiCanvas.style.height = "100vh";
+    }
+
+    resizeConfettiCanvas();
+    window.addEventListener("resize", resizeConfettiCanvas);
+    window.addEventListener("orientationchange", () => setTimeout(resizeConfettiCanvas, 150));
+
+    const confettiInstance = confetti.create(confettiCanvas, {
+      resize: false,
+      useWorker: true
+    });
+
+    // Try to create heart/emoji shapes (graceful fallback if unsupported)
+    let heartShapes = null;
+    let emojiShapes = null;
+    try {
+      heartShapes = confetti.shapeFromText({
+        text: ['❤️','💖','💘','💕'],
+        scalar: 1.1
+      });
+      emojiShapes = confetti.shapeFromText({
+        text: ['🎉','✨','🌟','💝'],
+        scalar: 1.0
+      });
+    } catch (e) {
+      // Older versions may not support shapeFromText - we’ll just use default shapes
+      heartShapes = null;
+      emojiShapes = null;
+    }
+
+    const prefersReduced = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches ?? false;
+
+    function burstCenter() {
+      confettiInstance({
+        particleCount: prefersReduced ? 120 : 220,
+        spread: 80,
+        startVelocity: 55,
+        scalar: 0.9,
+        origin: { x: 0.5, y: 0.55 },
+        shapes: heartShapes ? [heartShapes] : undefined,
+      });
+    }
+
+    function sideCannons() {
+      const count = prefersReduced ? 40 : 80;
+      // Left cannon
+      confettiInstance({
+        particleCount: count,
+        angle: 60,
+        spread: 55,
+        startVelocity: 60,
+        origin: { x: 0, y: 0.8 },
+        shapes: emojiShapes ? [emojiShapes] : undefined,
+      });
+      // Right cannon
+      confettiInstance({
+        particleCount: count,
+        angle: 120,
+        spread: 55,
+        startVelocity: 60,
+        origin: { x: 1, y: 0.8 },
+        shapes: emojiShapes ? [emojiShapes] : undefined,
+      });
+    }
+
+    function sparklyRain(durationMs = 1600) {
+      const end = Date.now() + durationMs;
+      (function frame() {
+        confettiInstance({
+          particleCount: prefersReduced ? 4 : 10,
+          spread: 70,
+          startVelocity: 30,
+          gravity: 1.1,
+          ticks: 200,
+          origin: { x: Math.random(), y: -0.1 },
+          scalar: 0.9,
+          shapes: heartShapes ? [heartShapes] : undefined,
+        });
+        if (Date.now() < end) requestAnimationFrame(frame);
+      })();
+    }
+
+    function swirlTop(durationMs = 1200) {
+      const end = Date.now() + durationMs;
+      (function frame() {
+        const t = (Date.now() % 1000) / 1000; // 0..1
+        const x = 0.5 + 0.4 * Math.sin(t * Math.PI * 2);
+        confettiInstance({
+          particleCount: prefersReduced ? 4 : 8,
+          spread: 50,
+          startVelocity: 45,
+          gravity: 0.9,
+          origin: { x, y: 0.1 },
+          scalar: 0.8
+        });
+        if (Date.now() < end) requestAnimationFrame(frame);
+      })();
+    }
+
+    function celebrateSequence() {
+      // A tasteful sequence: swirl -> side cannons -> big heart burst -> sparkly rain
+      swirlTop(prefersReduced ? 800 : 1200);
+      setTimeout(sideCannons, prefersReduced ? 250 : 350);
+      setTimeout(burstCenter, prefersReduced ? 450 : 650);
+      setTimeout(() => sparklyRain(prefersReduced ? 1000 : 1600), prefersReduced ? 600 : 900);
+    }
+
+    /* ---------- YES BUTTON GROWS ---------- */
+    let yesScale = 1;
+    function buffYes(extra = 0.08) {
+      yesScale = Math.min(2.3, yesScale + extra);
+      yesBtn.style.transform = `translateY(-50%) scale(${yesScale.toFixed(3)})`;
+      yesBtn.classList.remove('pulse'); // restart pulse
+      void yesBtn.offsetWidth;          // reflow
+      yesBtn.classList.add('pulse');
+    }
+
+    /* ---------- NO BUTTON: RUNS AWAY (HARDER + FUNNIER) ---------- */
+    const hints = [
+      '“No” seems a bit shy 😈',
+      'Too slow 😏',
+      'Nope. Try again 😜',
+      'Nice try 😇',
+      'Almost caught it! 🏃‍♀️💨',
+      'Faster fingers? 🤌',
+      'It ships with evasive maneuvers 🚀'
+    ];
+    let hintIndex = 0;
+
+    const noLabels = ['No','Nope','Try again','U sure?','Hmm…','Maybe?','Catch me!'];
+    let labelIndex = 0;
+
+    function setHint(message) {
+      hint.textContent = message ?? hints[hintIndex % hints.length];
+      hintIndex++;
+    }
+
+    function setNoLabel() {
+      noBtn.textContent = noLabels[labelIndex % noLabels.length];
+      labelIndex++;
+    }
+
+    function clamp(n, min, max) { return Math.max(min, Math.min(max, n)); }
+
+    let escapeCount = 0;
+
+    function moveNo(px, py, eager = false) {
+      const z = zone.getBoundingClientRect();
+      const b = noBtn.getBoundingClientRect();
+
+      // Distance from pointer to No center
+      const cx = b.left + b.width / 2;
+      const cy = b.top  + b.height / 2;
+      const dx = cx - px;
+      const dy = cy - py;
+      const dist = Math.hypot(dx, dy) || 1;
+
+      // The closer you get, the bigger the push
+      const basePush = 140; // base pixels
+      const dynamicPush = clamp((800 / (dist + 40)) * (1 + escapeCount * 0.08), 60, 240);
+
+      // Normalized direction away from pointer
+      let nx = dx / dist;
+      let ny = dy / dist;
+
+      // Random jitter & rotation flair
+      const jitter = (Math.random() - 0.5) * 18;
+      const jitterY = (Math.random() - 0.5) * 18;
+
+      let newLeft = (b.left - z.left) + (nx * (basePush + dynamicPush)) + jitter;
+      let newTop  = (b.top  - z.top ) + (ny * (basePush + dynamicPush)) + jitterY;
+
+      // Sometimes: teleport completely (if very close or randomly)
+      const veryClose = dist < 90;
+      const teleportChance = Math.min(0.10 + escapeCount * 0.02, 0.35); // max 35%
+      const doTeleport = veryClose || (Math.random() < teleportChance) || eager;
+
+      if (doTeleport) {
+        newLeft = Math.random() * (z.width - b.width);
+        newTop  = Math.random() * (z.height - b.height);
+        noBtn.classList.add('wiggle');
+        setTimeout(() => noBtn.classList.remove('wiggle'), 300);
+      }
+
+      newLeft = clamp(newLeft, 0, z.width - b.width);
+      newTop  = clamp(newTop, 0, z.height - b.height);
+
+      // Apply transforms: slight shrink when escaping to feel faster
+      const shrink = clamp(1 - 0.02 * (1 + escapeCount * 0.2), 0.82, 1);
+      const rot = (Math.random() - 0.5) * 10;
+
+      noBtn.style.left = newLeft + "px";
+      noBtn.style.top  = newTop  + "px";
+      noBtn.style.transform = `translateY(-50%) rotate(${rot}deg) scale(${shrink})`;
+
+      // Fun side effects
+      escapeCount++;
+      setNoLabel();
+      setHint();
+      buffYes(0.10); // buff Yes more each time
+    }
+
+    // Proximity-based trigger
+    zone.addEventListener("pointermove", (e) => {
+      const b = noBtn.getBoundingClientRect();
+      const d = Math.hypot(
+        (b.left + b.width / 2) - e.clientX,
+        (b.top + b.height / 2) - e.clientY
+      );
+      // Larger detection radius; scales difficulty
+      const radius = clamp(160 + escapeCount * 6, 160, 280);
+      if (d < radius) moveNo(e.clientX, e.clientY, d < 110);
+    }, { passive: true });
+
+    // If they try to click/tap, instantly escape
+    noBtn.addEventListener("pointerdown", (e) => {
+      e.preventDefault();
+      moveNo(e.clientX, e.clientY, true);
+    });
+
+    // Prevent accidental activation via Enter/Space
+    noBtn.addEventListener("click", (e) => e.preventDefault());
+
+    /* ---------- YES CLICK ---------- */
+    yesBtn.addEventListener("click", () => {
+      zone.style.display = "none";
+      hint.style.display = "none";
+      result.style.display = "block";
+      resizeConfettiCanvas();
+      celebrateSequence();
+    });
+
+    // Initial hint & label
+    setHint(hints[0]);
+    setNoLabel();
+  </script>
+</body>
+</html>
